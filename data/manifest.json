@@ -1,0 +1,28 @@
+{
+  "novels": [
+    {
+      "id": "hoason600--",
+      "title": "Hoa S\u01a1n 600 --",
+      "file": "data/hoason600--.json",
+      "chapterCount": 523,
+      "firstChapter": "77",
+      "lastChapter": "599"
+    },
+    {
+      "id": "hoason600++",
+      "title": "Hoa S\u01a1n 600 ++",
+      "file": "data/hoason600++.json",
+      "chapterCount": 1187,
+      "firstChapter": "600",
+      "lastChapter": "1788"
+    },
+    {
+      "id": "quailuc_novel",
+      "title": "Qu\u1ea3i L\u1ee5c Novel",
+      "file": "data/quailuc_novel.json",
+      "chapterCount": 493,
+      "firstChapter": "34",
+      "lastChapter": "527"
+    }
+  ]
+}

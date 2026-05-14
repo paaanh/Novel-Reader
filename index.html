@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Novel Reader</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f7f2e8;
+      --panel: #fffaf0;
+      --text: #241f1a;
+      --muted: #655d72;
+      --line: #d8cec0;
+      --accent: #168a52;
+      --accent-soft: #e8f5ef;
+      --shadow: 0 18px 46px rgba(32, 24, 18, 0.22);
+      --reader-width: 860px;
+      --reader-font: "Times New Roman", Times, serif;
+      --reader-font-size: 22px;
+      --reader-line-height: 1.75;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    button,
+    select,
+    input {
+      font: inherit;
+    }
+
+    button,
+    select,
+    input[type="search"],
+    input[type="number"] {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+    }
+
+    select,
+    input[type="search"],
+    input[type="number"] {
+      width: 100%;
+      padding: 10px 12px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: #1673f7;
+    }
+
+    select:focus,
+    input:focus,
+    button:focus-visible {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(22, 138, 82, 0.16);
+    }
+
+    .app {
+      min-height: 100vh;
+    }
+
+    .reader-header {
+      max-width: var(--reader-width);
+      margin: 0 auto;
+      padding: 24px 20px 16px;
+      text-align: center;
+    }
+
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .top-actions select {
+      max-width: min(430px, 100%);
+      background: rgba(255, 255, 255, 0.72);
+    }
+
+    .top-buttons,
+    .reader-nav {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .reader-title {
+      margin: 0 0 14px;
+      color: var(--accent);
+      font-size: clamp(30px, 5vw, 42px);
+      font-weight: 800;
+      line-height: 1.18;
+    }
+
+    .reader-meta {
+      display: grid;
+      gap: 7px;
+      margin-bottom: 28px;
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    .reader-nav button,
+    .top-buttons button,
+    .chapter-range button {
+      min-height: 48px;
+      border-color: var(--accent);
+      background: #fff;
+      color: var(--accent);
+      cursor: pointer;
+      font-size: 18px;
+      padding: 10px 22px;
+    }
+
+    .reader-nav button:disabled,
+    .top-buttons button:disabled,
+    .chapter-range button:disabled {
+      border-color: #b8bec8;
+      color: #99a0ab;
+      cursor: not-allowed;
+    }
+
+    .reader-nav .toc-button {
+      width: 58px;
+      padding: 0;
+      border-color: #9ba3ad;
+      color: #65707a;
+      font-size: 30px;
+      line-height: 1;
+    }
+
+    .main {
+      padding: 8px 20px 54px;
+    }
+
+    .reader,
+    .content {
+      max-width: var(--reader-width);
+      margin: 0 auto;
+    }
+
+    article {
+      padding: 0;
+    }
+
+    .content {
+      font-family: var(--reader-font);
+      font-size: var(--reader-font-size);
+      line-height: var(--reader-line-height);
+    }
+
+    .content p {
+      margin: 0 0 1em;
+    }
+
+    .content br {
+      display: none;
+    }
+
+    .status {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      color: var(--muted);
+      font-family: Arial, Helvetica, sans-serif;
+      padding: 18px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.48);
+      padding: 18px;
+    }
+
+    .modal-backdrop[hidden] {
+      display: none;
+    }
+
+    .modal {
+      width: min(640px, 100%);
+      max-height: min(86vh, 760px);
+      overflow: auto;
+      border-radius: 8px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: var(--accent);
+      color: white;
+      padding: 16px 20px;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 26px;
+      line-height: 1.2;
+    }
+
+    .modal-close {
+      min-height: 38px;
+      width: 38px;
+      border-color: rgba(255, 255, 255, 0.7);
+      background: transparent;
+      color: white;
+      cursor: pointer;
+      font-size: 26px;
+      line-height: 1;
+      padding: 0;
+    }
+
+    .modal-body {
+      display: grid;
+      gap: 16px;
+      padding: 18px 20px 22px;
+    }
+
+    .chapter-picker {
+      display: grid;
+      gap: 10px;
+    }
+
+    .chapter-range {
+      display: grid;
+      grid-template-columns: 46px minmax(0, 1fr) 46px;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .chapter-range button {
+      min-height: 42px;
+      padding: 0;
+    }
+
+    .chapter-range-label {
+      overflow: hidden;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+      text-align: center;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .chapter-grid {
+      display: grid;
+      grid-template-columns: repeat(10, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .chapter-cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      aspect-ratio: 1;
+      min-height: 0;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1;
+      padding: 0;
+    }
+
+    .chapter-cell:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .chapter-cell.active {
+      border-color: #1673f7;
+      background: #1673f7;
+      color: #fff;
+    }
+
+    .toc-results {
+      display: grid;
+      max-height: 430px;
+      overflow: auto;
+      border-top: 1px solid var(--line);
+    }
+
+    .toc-results[hidden] {
+      display: none;
+    }
+
+    .toc-result {
+      border: 0;
+      border-bottom: 1px solid var(--line);
+      border-radius: 0;
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      font-size: 16px;
+      padding: 12px 10px;
+      text-align: left;
+    }
+
+    .toc-result.active {
+      background: #1673f7;
+      color: white;
+    }
+
+    .settings-panel {
+      display: grid;
+      gap: 16px;
+    }
+
+    .setting-row {
+      display: grid;
+      gap: 8px;
+      text-align: left;
+    }
+
+    .setting-row label,
+    .setting-value {
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .range-label {
+      display: grid;
+      grid-template-columns: 1fr 70px;
+      gap: 10px;
+      align-items: center;
+    }
+
+    @media (max-width: 640px) {
+      .reader-header {
+        padding-top: 16px;
+      }
+
+      .top-actions,
+      .top-buttons {
+        display: grid;
+        width: 100%;
+      }
+
+      .reader-nav {
+        gap: 6px;
+      }
+
+      .reader-nav button {
+        font-size: 15px;
+        padding: 9px 12px;
+      }
+
+      .reader-nav .toc-button {
+        width: 50px;
+      }
+
+      .chapter-grid {
+        gap: 4px;
+      }
+
+      .modal {
+        max-height: 92vh;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="reader-header">
+      <div class="top-actions">
+        <select id="novelSelect" aria-label="Chọn truyện"></select>
+        <div class="top-buttons">
+          <button id="continueButton" type="button">Đọc tiếp</button>
+          <button id="settingsButton" type="button">Cài đặt</button>
+        </div>
+      </div>
+
+      <h1 id="chapterTitle" class="reader-title">Đang tải...</h1>
+      <div class="reader-meta">
+        <div id="meta"></div>
+        <div id="progressText">Chưa có tiến độ đọc.</div>
+      </div>
+
+      <div class="reader-nav">
+        <button id="prevButton" type="button">Chương trước</button>
+        <button id="tocButton" class="toc-button" type="button" aria-label="Mục lục">≡</button>
+        <button id="nextButton" type="button">Chương sau</button>
+      </div>
+    </header>
+
+    <main class="main">
+      <section class="reader">
+        <article>
+          <div id="content" class="content status">Đang gọi dữ liệu từ backend.</div>
+        </article>
+      </section>
+    </main>
+
+    <div id="tocModal" class="modal-backdrop" hidden>
+      <section class="modal" role="dialog" aria-modal="true" aria-labelledby="tocTitle">
+        <div class="modal-header">
+          <h2 id="tocTitle">Mục lục truyện</h2>
+          <button id="tocClose" class="modal-close" type="button" aria-label="Đóng">×</button>
+        </div>
+        <div class="modal-body">
+          <input id="tocSearch" type="search" placeholder="Tìm tên chương...">
+          <div id="tocResults" class="toc-results" hidden></div>
+          <div id="chapterPicker" class="chapter-picker">
+            <div class="chapter-range">
+              <button id="chapterPagePrev" type="button" aria-label="Cụm chương trước">&lt;</button>
+              <div id="chapterRangeLabel" class="chapter-range-label"></div>
+              <button id="chapterPageNext" type="button" aria-label="Cụm chương sau">&gt;</button>
+            </div>
+            <div id="chapterGrid" class="chapter-grid"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div id="settingsModal" class="modal-backdrop" hidden>
+      <section class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+        <div class="modal-header">
+          <h2 id="settingsTitle">Cài đặt đọc truyện</h2>
+          <button id="settingsClose" class="modal-close" type="button" aria-label="Đóng">×</button>
+        </div>
+        <div class="modal-body settings-panel">
+          <div class="setting-row">
+            <label for="fontSelect">Font chữ</label>
+            <select id="fontSelect">
+              <option value='"Times New Roman", Times, serif'>Times New Roman</option>
+              <option value='"Palatino Linotype", Palatino, serif'>Palatino</option>
+              <option value='Arial, Helvetica, sans-serif'>Arial</option>
+              <option value='"Segoe UI", Arial, sans-serif'>Segoe UI</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <div class="range-label">
+              <label for="fontSizeRange">Cỡ chữ</label>
+              <span id="fontSizeValue" class="setting-value"></span>
+            </div>
+            <input id="fontSizeRange" type="range" min="16" max="34" step="1">
+            <input id="fontSizeInput" type="number" min="16" max="34" step="1">
+          </div>
+
+          <div class="setting-row">
+            <div class="range-label">
+              <label for="lineHeightRange">Chiều cao dòng</label>
+              <span id="lineHeightValue" class="setting-value"></span>
+            </div>
+            <input id="lineHeightRange" type="range" min="130" max="210" step="5">
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const SETTINGS_KEY = 'novel-reader-settings';
+    const PROGRESS_KEY = 'novel-reader-progress';
+    const LAST_NOVEL_KEY = 'novel-reader-last-novel';
+    const CHAPTER_PAGE_SIZE = 100;
+
+    const state = {
+      manifest: [],
+      novel: null,
+      chapterIndex: 0,
+      chapterPage: 0,
+      chapterRequestId: 0,
+      progress: {},
+      settings: {
+        font: '"Times New Roman", Times, serif',
+        fontSize: 22,
+        lineHeight: 175,
+      },
+    };
+
+    const els = {
+      novelSelect: document.getElementById('novelSelect'),
+      continueButton: document.getElementById('continueButton'),
+      settingsButton: document.getElementById('settingsButton'),
+      settingsModal: document.getElementById('settingsModal'),
+      settingsClose: document.getElementById('settingsClose'),
+      tocButton: document.getElementById('tocButton'),
+      tocModal: document.getElementById('tocModal'),
+      tocClose: document.getElementById('tocClose'),
+      tocSearch: document.getElementById('tocSearch'),
+      tocResults: document.getElementById('tocResults'),
+      chapterPicker: document.getElementById('chapterPicker'),
+      chapterPagePrev: document.getElementById('chapterPagePrev'),
+      chapterRangeLabel: document.getElementById('chapterRangeLabel'),
+      chapterPageNext: document.getElementById('chapterPageNext'),
+      chapterGrid: document.getElementById('chapterGrid'),
+      fontSelect: document.getElementById('fontSelect'),
+      fontSizeRange: document.getElementById('fontSizeRange'),
+      fontSizeInput: document.getElementById('fontSizeInput'),
+      fontSizeValue: document.getElementById('fontSizeValue'),
+      lineHeightRange: document.getElementById('lineHeightRange'),
+      lineHeightValue: document.getElementById('lineHeightValue'),
+      progressText: document.getElementById('progressText'),
+      chapterTitle: document.getElementById('chapterTitle'),
+      content: document.getElementById('content'),
+      meta: document.getElementById('meta'),
+      prevButton: document.getElementById('prevButton'),
+      nextButton: document.getElementById('nextButton'),
+    };
+
+    async function getJson(url) {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return response.json();
+    }
+
+    function setStatus(message) {
+      els.chapterTitle.textContent = 'Không tải được dữ liệu';
+      els.content.className = 'content status';
+      els.content.textContent = message;
+    }
+
+    function escapeHtml(value) {
+      return String(value || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function normalize(value) {
+      return String(value || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase();
+    }
+
+    function clampChapter(index) {
+      if (!state.novel || !state.novel.chapters.length) return 0;
+      return Math.max(0, Math.min(Number(index) || 0, state.novel.chapters.length - 1));
+    }
+
+    function getChapterPage(index) {
+      return Math.floor(clampChapter(index) / CHAPTER_PAGE_SIZE);
+    }
+
+    function clampChapterPage(page) {
+      if (!state.novel) return 0;
+      const maxPage = Math.max(0, Math.ceil(state.novel.chapters.length / CHAPTER_PAGE_SIZE) - 1);
+      return Math.max(0, Math.min(Number(page) || 0, maxPage));
+    }
+
+    function readSettings() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+        if (saved.font) state.settings.font = saved.font;
+        if (Number.isFinite(Number(saved.fontSize))) state.settings.fontSize = Number(saved.fontSize);
+        if (Number.isFinite(Number(saved.lineHeight))) state.settings.lineHeight = Number(saved.lineHeight);
+      } catch {
+        localStorage.removeItem(SETTINGS_KEY);
+      }
+    }
+
+    function saveSettings() {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(state.settings));
+    }
+
+    function readProgress() {
+      try {
+        state.progress = JSON.parse(localStorage.getItem(PROGRESS_KEY) || '{}');
+      } catch {
+        state.progress = {};
+        localStorage.removeItem(PROGRESS_KEY);
+      }
+    }
+
+    function saveProgress() {
+      if (!state.novel) return;
+      const chapter = state.novel.chapters[state.chapterIndex];
+      state.progress[state.novel.id] = {
+        chapterIndex: state.chapterIndex,
+        chapterNumber: chapter ? chapter.number : '',
+        chapterTitle: chapter ? chapter.title : '',
+        title: state.novel.title,
+        updatedAt: new Date().toISOString(),
+      };
+      localStorage.setItem(PROGRESS_KEY, JSON.stringify(state.progress));
+      localStorage.setItem(LAST_NOVEL_KEY, state.novel.id);
+      renderNovelOptions();
+      renderProgress();
+    }
+
+    function applySettings() {
+      const availableFonts = Array.from(els.fontSelect.options).map((option) => option.value);
+      state.settings.fontSize = Math.max(16, Math.min(34, Number(state.settings.fontSize) || 22));
+      state.settings.lineHeight = Math.max(130, Math.min(210, Number(state.settings.lineHeight) || 175));
+      if (!availableFonts.includes(state.settings.font)) {
+        state.settings.font = '"Times New Roman", Times, serif';
+      }
+
+      document.documentElement.style.setProperty('--reader-font', state.settings.font);
+      document.documentElement.style.setProperty('--reader-font-size', `${state.settings.fontSize}px`);
+      document.documentElement.style.setProperty('--reader-line-height', String(state.settings.lineHeight / 100));
+      els.fontSelect.value = state.settings.font;
+      els.fontSizeRange.value = String(state.settings.fontSize);
+      els.fontSizeInput.value = String(state.settings.fontSize);
+      els.fontSizeValue.textContent = String(state.settings.fontSize);
+      els.lineHeightRange.value = String(state.settings.lineHeight);
+      els.lineHeightValue.textContent = `${state.settings.lineHeight}%`;
+      saveSettings();
+    }
+
+    function getProgressLabel(novel) {
+      const progress = state.progress[novel.id];
+      if (!progress) return '';
+      const current = Number(progress.chapterIndex) + 1;
+      return ` - đang đọc ${current}${novel.chapterCount && novel.chapterCount !== '?' ? `/${novel.chapterCount}` : ''}`;
+    }
+
+    function renderNovelOptions() {
+      const selectedId = state.novel ? state.novel.id : els.novelSelect.value;
+      els.novelSelect.innerHTML = state.manifest.map((novel) => {
+        const typeLabel = novel.type === 'epub' ? 'EPUB' : novel.type === 'txt' ? 'TXT' : 'JSON';
+        const range = novel.firstChapter || novel.lastChapter ? ` (${novel.firstChapter}-${novel.lastChapter})` : '';
+        return `<option value="${escapeHtml(novel.id)}">${escapeHtml(novel.title)} [${typeLabel}]${escapeHtml(range)}${escapeHtml(getProgressLabel(novel))}</option>`;
+      }).join('');
+      if (selectedId) els.novelSelect.value = selectedId;
+    }
+
+    function renderProgress() {
+      if (!state.novel) {
+        els.progressText.textContent = 'Chưa có tiến độ đọc.';
+        els.continueButton.disabled = true;
+        return;
+      }
+
+      const progress = state.progress[state.novel.id];
+      if (!progress) {
+        els.progressText.textContent = 'Truyện này chưa có tiến độ đọc.';
+        els.continueButton.disabled = true;
+        return;
+      }
+
+      const chapterLabel = progress.chapterTitle || `Chương ${progress.chapterNumber || Number(progress.chapterIndex) + 1}`;
+      els.progressText.textContent = `Đã đọc tới: ${chapterLabel}`;
+      els.continueButton.disabled = clampChapter(progress.chapterIndex) === state.chapterIndex;
+    }
+
+    function renderChapterGrid() {
+      if (!state.novel) return;
+      state.chapterPage = clampChapterPage(state.chapterPage);
+      const total = state.novel.chapters.length;
+      const start = state.chapterPage * CHAPTER_PAGE_SIZE;
+      const end = Math.min(start + CHAPTER_PAGE_SIZE, total);
+      const chapters = state.novel.chapters.slice(start, end);
+
+      els.chapterRangeLabel.textContent = total ? `Chương ${start + 1}-${end} / ${total}` : 'Không có chương';
+      els.chapterPagePrev.disabled = state.chapterPage <= 0;
+      els.chapterPageNext.disabled = end >= total;
+      els.chapterGrid.innerHTML = chapters.map((chapter, offset) => {
+        const index = start + offset;
+        return `<button class="chapter-cell ${index === state.chapterIndex ? 'active' : ''}" type="button" data-index="${index}" title="${escapeHtml(chapter.title)}">${escapeHtml(chapter.number)}</button>`;
+      }).join('');
+    }
+
+    function renderTocSearch() {
+      if (!state.novel) return;
+      const keyword = normalize(els.tocSearch.value);
+      const searching = keyword.length > 0;
+      els.chapterPicker.hidden = searching;
+      els.tocResults.hidden = !searching;
+
+      if (!searching) {
+        renderChapterGrid();
+        return;
+      }
+
+      const results = state.novel.chapters
+        .map((chapter, index) => ({ chapter, index }))
+        .filter(({ chapter }) => normalize(`${chapter.number} ${chapter.title}`).includes(keyword))
+        .slice(0, 300);
+
+      els.tocResults.innerHTML = results.length ? results.map(({ chapter, index }) => (
+        `<button class="toc-result ${index === state.chapterIndex ? 'active' : ''}" type="button" data-index="${index}">Chương ${escapeHtml(chapter.number)}: ${escapeHtml(chapter.title).replace(/^Chương\s+\d+\s*[:.-]?\s*/i, '')}</button>`
+      )).join('') : '<div class="toc-result">Không tìm thấy chương.</div>';
+    }
+
+    function getDisplayTitle(chapter) {
+      const title = String(chapter.title || '').trim();
+      if (/^(chapter|chương|tập)\b/i.test(title)) return title;
+      return `Chương ${chapter.number}`;
+    }
+
+    function isSoftWrappedNovel() {
+      return state.novel && state.novel.id === 'hoason600--';
+    }
+
+    function endsSentence(text) {
+      return /(?:[.!?]+|…+|\.{2,})[\])}"'”’»]*$/.test(String(text || '').trim());
+    }
+
+    function normalizeSoftWrappedHtml(html) {
+      const template = document.createElement('template');
+      template.innerHTML = html || '';
+      const parts = Array.from(template.content.querySelectorAll('p'))
+        .map((item) => item.textContent.replace(/\s+/g, ' ').trim());
+
+      if (!parts.length) return html || '';
+
+      const paragraphs = [];
+      let current = [];
+
+      function flush() {
+        const text = current.join(' ').replace(/\s+/g, ' ').trim();
+        if (text) paragraphs.push(text);
+        current = [];
+      }
+
+      for (const part of parts) {
+        if (!part) {
+          flush();
+          continue;
+        }
+
+        current.push(part);
+        if (endsSentence(part) || /^[*\-=]{3,}$/.test(part)) flush();
+      }
+
+      flush();
+      return paragraphs.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join('');
+    }
+
+    function getChapterHtml(chapter) {
+      const html = chapter.html || '';
+      return isSoftWrappedNovel() ? normalizeSoftWrappedHtml(html) : html;
+    }
+
+    async function fetchChapterHtml(chapter) {
+      if (Object.prototype.hasOwnProperty.call(chapter, 'html')) {
+        return getChapterHtml(chapter);
+      }
+
+      const data = await getJson(`/api/novels/${encodeURIComponent(state.novel.id)}?chapter=${encodeURIComponent(chapter.number)}`);
+      const loadedChapter = data.chapters && data.chapters[0] ? data.chapters[0] : {};
+      chapter.html = loadedChapter.html || '';
+      return getChapterHtml(chapter);
+    }
+
+    async function renderChapter({ shouldScroll = true } = {}) {
+      const chapter = state.novel.chapters[state.chapterIndex];
+      if (!chapter) return;
+
+      const requestId = state.chapterRequestId + 1;
+      state.chapterRequestId = requestId;
+      state.chapterPage = getChapterPage(state.chapterIndex);
+      els.chapterTitle.textContent = getDisplayTitle(chapter);
+      els.content.className = 'content status';
+      els.content.textContent = 'Đang tải chương.';
+      els.meta.textContent = `${state.novel.title} - ${state.chapterIndex + 1}/${state.novel.chapters.length}`;
+      els.prevButton.disabled = state.chapterIndex <= 0;
+      els.nextButton.disabled = state.chapterIndex >= state.novel.chapters.length - 1;
+      saveProgress();
+      renderTocSearch();
+      if (shouldScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      try {
+        const html = await fetchChapterHtml(chapter);
+        if (requestId !== state.chapterRequestId) return;
+        els.content.className = 'content';
+        els.content.innerHTML = html || '<p>(Không có nội dung)</p>';
+      } catch (error) {
+        if (requestId !== state.chapterRequestId) return;
+        els.content.className = 'content status';
+        els.content.textContent = `Không tải được chương: ${error.message}`;
+      }
+    }
+
+    async function loadNovel(id) {
+      els.content.className = 'content status';
+      els.content.textContent = 'Đang gọi dữ liệu từ backend.';
+      state.novel = await getJson(`/api/novels/${encodeURIComponent(id)}?meta=1`);
+      const saved = state.progress[state.novel.id];
+      state.chapterIndex = saved ? clampChapter(saved.chapterIndex) : 0;
+      state.chapterPage = getChapterPage(state.chapterIndex);
+      els.tocSearch.value = '';
+      renderChapter();
+    }
+
+    function setChapter(index) {
+      const nextIndex = clampChapter(index);
+      if (nextIndex === state.chapterIndex) return;
+      state.chapterIndex = nextIndex;
+      renderChapter();
+      closeModal(els.tocModal);
+    }
+
+    function setChapterPage(page) {
+      state.chapterPage = clampChapterPage(page);
+      renderChapterGrid();
+    }
+
+    function openModal(modal) {
+      modal.hidden = false;
+    }
+
+    function closeModal(modal) {
+      modal.hidden = true;
+    }
+
+    readSettings();
+    readProgress();
+    applySettings();
+    renderProgress();
+
+    els.fontSelect.addEventListener('change', (event) => {
+      state.settings.font = event.target.value;
+      applySettings();
+    });
+
+    els.fontSizeRange.addEventListener('input', (event) => {
+      state.settings.fontSize = Number(event.target.value);
+      applySettings();
+    });
+
+    els.fontSizeInput.addEventListener('input', (event) => {
+      state.settings.fontSize = Number(event.target.value);
+      applySettings();
+    });
+
+    els.lineHeightRange.addEventListener('input', (event) => {
+      state.settings.lineHeight = Number(event.target.value);
+      applySettings();
+    });
+
+    els.novelSelect.addEventListener('change', (event) => {
+      loadNovel(event.target.value).catch((error) => setStatus(error.message));
+    });
+
+    els.chapterPagePrev.addEventListener('click', () => setChapterPage(state.chapterPage - 1));
+    els.chapterPageNext.addEventListener('click', () => setChapterPage(state.chapterPage + 1));
+    els.prevButton.addEventListener('click', () => setChapter(state.chapterIndex - 1));
+    els.nextButton.addEventListener('click', () => setChapter(state.chapterIndex + 1));
+    els.tocButton.addEventListener('click', () => {
+      els.tocSearch.value = '';
+      renderTocSearch();
+      openModal(els.tocModal);
+      els.tocSearch.focus();
+    });
+    els.settingsButton.addEventListener('click', () => openModal(els.settingsModal));
+    els.tocClose.addEventListener('click', () => closeModal(els.tocModal));
+    els.settingsClose.addEventListener('click', () => closeModal(els.settingsModal));
+    els.tocSearch.addEventListener('input', renderTocSearch);
+    els.continueButton.addEventListener('click', () => {
+      const progress = state.novel ? state.progress[state.novel.id] : null;
+      if (progress) setChapter(progress.chapterIndex);
+    });
+
+    els.chapterGrid.addEventListener('click', (event) => {
+      const button = event.target.closest('button[data-index]');
+      if (button) setChapter(Number(button.dataset.index));
+    });
+
+    els.tocResults.addEventListener('click', (event) => {
+      const button = event.target.closest('button[data-index]');
+      if (button) setChapter(Number(button.dataset.index));
+    });
+
+    for (const modal of [els.tocModal, els.settingsModal]) {
+      modal.addEventListener('click', (event) => {
+        if (event.target === modal) closeModal(modal);
+      });
+    }
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        closeModal(els.tocModal);
+        closeModal(els.settingsModal);
+        return;
+      }
+      if (event.target.matches('input, select')) return;
+      if (event.key === 'ArrowLeft') setChapter(state.chapterIndex - 1);
+      if (event.key === 'ArrowRight') setChapter(state.chapterIndex + 1);
+    });
+
+    getJson('/api/novels')
+      .then((data) => {
+        state.manifest = data.novels || [];
+        renderNovelOptions();
+        const lastNovelId = localStorage.getItem(LAST_NOVEL_KEY);
+        const firstNovel = state.manifest.find((novel) => novel.id === lastNovelId) || state.manifest[0];
+        if (firstNovel) return loadNovel(firstNovel.id);
+        setStatus('Không có truyện trong manifest hoặc thư mục data.');
+      })
+      .catch((error) => setStatus(`Không thể gọi backend: ${error.message}`));
+  </script>
+</body>
+</html>
