@@ -247,6 +247,12 @@ function isEpubChapterTitle(value) {
   return /\b(chuong|chapter)\s*\d+\b/i.test(normalizeText(value));
 }
 
+function isEpubChapterFile(fileName) {
+  return /^(c|chapter)\d+\.(xhtml|html?|xml)$/i.test(fileName)
+    || /^part\d+_split_\d+\.(xhtml|html?|xml)$/i.test(fileName)
+    || /^\d+_\d+(?:\.\d+)?_[\w-]+\.(xhtml|html?|xml)$/i.test(fileName);
+}
+
 function isSeparatorLine(value) {
   return /^[=\-]{8,}\s*$/.test(String(value || '').trim());
 }
@@ -405,7 +411,7 @@ function isSkippableEpubItem(item, chapterPath, chapterTitle, hasStartedChapters
   }
 
   if (/\b(muc luc|table of contents|contents)\b/i.test(title)) return true;
-  if (!hasStartedChapters && !isEpubChapterTitle(chapterTitle) && !/^c\d+\.(xhtml|html?|xml)$/i.test(basename)) return true;
+  if (!hasStartedChapters && !isEpubChapterTitle(chapterTitle) && !isEpubChapterFile(basename)) return true;
 
   return false;
 }
