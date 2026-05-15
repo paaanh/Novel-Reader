@@ -2,7 +2,7 @@
   "novels": [
     {
       "id": "hoason600--",
-      "title": "Hoa S\u01a1n 600 --",
+      "title": "Hoa Sơn 600 --",
       "file": "data/hoason600--.json",
       "chapterCount": 523,
       "firstChapter": "77",
@@ -10,7 +10,7 @@
     },
     {
       "id": "hoason600++",
-      "title": "Hoa S\u01a1n 600 ++",
+      "title": "Hoa Sơn 600 ++",
       "file": "data/hoason600++.json",
       "chapterCount": 1187,
       "firstChapter": "600",
@@ -18,11 +18,99 @@
     },
     {
       "id": "quailuc_novel",
-      "title": "Qu\u1ea3i L\u1ee5c Novel",
+      "title": "Quải Lục Novel",
       "file": "data/quailuc_novel.json",
       "chapterCount": 493,
       "firstChapter": "34",
       "lastChapter": "527"
+    },
+    {
+      "id": "chang_re_manh_nhat_lich_su",
+      "title": "Chàng Rể Mạnh Nhất Lịch Sử",
+      "file": "data/chang_re_manh_nhat_lich_su.json",
+      "chapterCount": 1169,
+      "firstChapter": "1",
+      "lastChapter": "1169"
+    },
+    {
+      "id": "co_chan_nhan_co_chan_nhan",
+      "title": "Co Chan Nhan - Co Chan Nhan",
+      "file": "data/co_chan_nhan_co_chan_nhan.json",
+      "chapterCount": 2933,
+      "firstChapter": "1",
+      "lastChapter": "2933"
+    },
+    {
+      "id": "cuong_gia_tai_vien_tam_than",
+      "title": "Cường giả tại viện tâm thần",
+      "file": "data/cuong_gia_tai_vien_tam_than.json",
+      "chapterCount": 674,
+      "firstChapter": "1",
+      "lastChapter": "674"
+    },
+    {
+      "id": "dai_phung_da_canh_nhan_mai_bao_tieu_lang_quan",
+      "title": "Đại Phụng Đả Canh Nhân - Mại Báo Tiểu Lang Quân",
+      "file": "data/dai_phung_da_canh_nhan_mai_bao_tieu_lang_quan.json",
+      "chapterCount": 2108,
+      "firstChapter": "1",
+      "lastChapter": "2108"
+    },
+    {
+      "id": "dai_quan_gia_la_ma_hoang",
+      "title": "Đại quản gia là ma hoàng",
+      "file": "data/dai_quan_gia_la_ma_hoang.json",
+      "chapterCount": 1312,
+      "firstChapter": "1",
+      "lastChapter": "1312"
+    },
+    {
+      "id": "lan_kha_ky_duyen",
+      "title": "Lạn kha kỳ duyên",
+      "file": "data/lan_kha_ky_duyen.json",
+      "chapterCount": 1059,
+      "firstChapter": "1",
+      "lastChapter": "1059"
+    },
+    {
+      "id": "ta_luyen_khi_3000_nam",
+      "title": "Ta luyện khí 3000 năm",
+      "file": "data/ta_luyen_khi_3000_nam.json",
+      "chapterCount": 45,
+      "firstChapter": "1",
+      "lastChapter": "45"
+    },
+    {
+      "id": "ta_thien_menh_da_phan_phai",
+      "title": "Ta thiên mệnh đa phản phái",
+      "file": "data/ta_thien_menh_da_phan_phai.json",
+      "chapterCount": 433,
+      "firstChapter": "1",
+      "lastChapter": "433"
+    },
+    {
+      "id": "toan_chuc_cao_thu",
+      "title": "Toàn chức cao thủ",
+      "file": "data/toan_chuc_cao_thu.json",
+      "chapterCount": 1154,
+      "firstChapter": "1",
+      "lastChapter": "1154"
+    },
+    {
+      "id": "yeu_than_ky_phat_tieu_dich_oa_nguu",
+      "title": "Yêu Thần Ký - Phát Tiêu Đích Oa Ngưu",
+      "file": "data/yeu_than_ky_phat_tieu_dich_oa_nguu.json",
+      "chapterCount": 495,
+      "firstChapter": "1",
+      "lastChapter": "495"
+    },
+    {
+      "id": "menh_danh_thuat_cua_dem",
+      "title": "MỆNH DANH THUẬT CỦA ĐÊM",
+      "file": "data/menh_danh_thuat_cua_dem.json",
+      "chapterCount": 1150,
+      "firstChapter": "1",
+      "lastChapter": "1150"
     }
   ]
 }
