@@ -111,6 +111,30 @@
       "chapterCount": 1150,
       "firstChapter": "1",
       "lastChapter": "1150"
+    },
+    {
+      "id": "hokage_chi_naruto_tro_ve",
+      "title": "Hokage Chi Naruto Trở Về",
+      "file": "data/hokage_chi_naruto_tro_ve.json",
+      "chapterCount": 518,
+      "firstChapter": "1",
+      "lastChapter": "518"
+    },
+    {
+      "id": "thon_phe_tinh_khong_nga_cat_tay_hong_thi",
+      "title": "Thôn Phệ Tinh Không",
+      "file": "data/thon_phe_tinh_khong_nga_cat_tay_hong_thi.json",
+      "chapterCount": 1485,
+      "firstChapter": "1",
+      "lastChapter": "1485"
+    },
+    {
+      "id": "kiem_lai_phong_hoa_hi_chu_hau",
+      "title": "Kiếm Lai - Phong Hỏa Hí Chư Hầu",
+      "file": "data/kiem_lai_phong_hoa_hi_chu_hau.json",
+      "chapterCount": 2154,
+      "firstChapter": "1",
+      "lastChapter": "2154"
     }
   ]
 }

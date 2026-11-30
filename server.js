@@ -249,6 +249,7 @@ function isEpubChapterTitle(value) {
 
 function isEpubChapterFile(fileName) {
   return /^(c|chapter)\d+\.(xhtml|html?|xml)$/i.test(fileName)
+    || /^\d+\.(xhtml|html?|xml)$/i.test(fileName)
     || /^part\d+_split_\d+\.(xhtml|html?|xml)$/i.test(fileName)
     || /^\d+_\d+(?:\.\d+)?_[\w-]+\.(xhtml|html?|xml)$/i.test(fileName);
 }
@@ -373,8 +374,18 @@ function parseTxt(fileName) {
 }
 
 function getTagContent(html, tagName) {
-  const match = String(html || '').match(new RegExp(`<[^:>]*${tagName}\\b[^>]*>([\\s\\S]*?)<\\/[^:>]*${tagName}>`, 'i'));
+  const match = String(html || '').match(new RegExp(`<(?:[\\w.-]+:)?${tagName}\\b[^>]*>([\\s\\S]*?)<\\/(?:[\\w.-]+:)?${tagName}>`, 'i'));
   return match ? decodeXml(match[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()) : '';
+}
+
+function getEpubChapterTitle(html) {
+  const heading = String(html || '').match(/<h[1-6]\b[^>]*>([\s\S]*?)<\/h[1-6]>/i);
+  if (heading) return textFromHtml(heading[1]);
+
+  const titleBlock = String(html || '').match(/<[^>]+\bclass\s*=\s*(['"])[^'"]*\btitle\b[^'"]*\1[^>]*>([\s\S]*?)<\/[^>]+>/i);
+  if (titleBlock) return textFromHtml(titleBlock[2]);
+
+  return getTagContent(html, 'title');
 }
 
 function sanitizeChapterHtml(html) {
@@ -448,8 +459,7 @@ function parseEpub(fileName) {
     if (!zip.has(chapterPath) || !/\.(xhtml|html?|xml)$/i.test(chapterPath)) continue;
 
     const rawHtml = zip.read(chapterPath).toString('utf8');
-    const heading = rawHtml.match(/<h[1-6]\b[^>]*>([\s\S]*?)<\/h[1-6]>/i);
-    const chapterTitle = heading ? textFromHtml(heading[1]) : getTagContent(rawHtml, 'title');
+    const chapterTitle = getEpubChapterTitle(rawHtml);
     const html = sanitizeChapterHtml(rawHtml);
     if (textFromHtml(html).length < 10) continue;
 

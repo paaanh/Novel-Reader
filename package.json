@@ -7,6 +7,7 @@
     "dev": "vite --host 0.0.0.0",
     "dev:api": "nodemon server.js",
     "crawl:chang-re": "node scripts/crawl-chang-re.js",
+    "crawl:hokage": "node scripts/crawl-truyenup-hokage.js",
     "convert:data": "node scripts/convert-data-to-json.js",
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0",
